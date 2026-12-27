@@ -132,9 +132,10 @@ const KOMBO=[
 const KOMBO_ARTI=2,KOMBO_SINIR=20,KOMBO_ARA=3500,GECIT_MS=3500,ALARM_ARA=15000,ALARM_MS=5000;
 const YON=[[1,0],[-1,0],[0,1],[0,-1]];
 /* dok: dokunmatik ekran. baraj biraz dusuk, carpmadan once iki adim tolerans */
-const DOK_BARAJ=.85;
+/* dokunmatik kolayligi: baraj, hiz, zincir suresi */
+const DOK_BARAJ=[130,750,2300,5000],DOK_ARTIS=1.5,DOK_HIZ=1.12;
 function oyun(rnd=Math.random,ilk=false,dok=false){
- const brj=n=>dok?Math.round(baraj(n)*DOK_BARAJ/10)*10:baraj(n),TOL=dok?2:1;
+ const brj=n=>dok?DOK_BARAJ[n-1]||Math.round(5000*DOK_ARTIS**(n-4)/100)*100:baraj(n),TOL=dok?3:1,ZM=dok?4300:ZINCIR_MS;
  const g={baraj:brj,tur:0,oz:[],altin:0,toplam:0,gorulen:new Set,devir:0,olaylar:[],durum:'sec'};
  const var_=k=>g.oz.includes(k),ayni=(a,b)=>a[0]===b[0]&&a[1]===b[1];
  const dolu=(x,y)=>g.sn.some(p=>p[0]===x&&p[1]===y),elmaVar=(x,y)=>g.elma.some(a=>a.x===x&&a.y===y);
@@ -160,7 +161,7 @@ function oyun(rnd=Math.random,ilk=false,dok=false){
   else g.sira.push(d);};
  const ekle=p=>{g.puan+=p;if(!g.gecti&&g.puan>=g.hedef){g.gecti=true;olay('baraj')}};
  const ye=a=>{g.elma.splice(g.elma.indexOf(a),1);g.yenen++;
-  if(var_('zincir')){g.zincir=g.saat-g.zt<ZINCIR_MS?Math.min(10,g.zincir+1):0;g.zt=g.saat}
+  if(var_('zincir')){g.zincir=g.saat-g.zt<ZM?Math.min(10,g.zincir+1):0;g.zt=g.saat}
   g.kapiAcik=true;if(a.k==='a'){g.cift=CIFT_MS;const p=50*g.carpan();g.buyu++;ekle(p);olay('altin',{x:a.x,y:a.y,p});return}
   const b=a.k==='b';let kat=1;const kul=[];
   const sar=var_('dugum')&&a.sar,kac=var_('kacak')&&b,so=g.alarm();
@@ -199,12 +200,12 @@ function oyun(rnd=Math.random,ilk=false,dok=false){
  g.ilerle=dt=>{if(g.durum!=='oyun')return;const o=g.sure;g.sure-=dt;g.saat+=dt;
   if(!(o%ALARM_ARA<=ALARM_MS&&o<SURE)&&g.alarm()){g.az=0;olay('alarm')}
   if(o>SON&&g.sure<=SON)olay('son10');else if(g.sure<=SON&&Math.ceil(o/1000)!==Math.ceil(g.sure/1000))olay('tik');
-  if(g.zincir&&g.saat-g.zt>=ZINCIR_MS){g.zincir=0;olay('koptu')}
+  if(g.zincir&&g.saat-g.zt>=ZM){g.zincir=0;olay('koptu')}
   if(g.hay>0)g.hay-=dt;for(const a of g.elma)if(a.k!=='b')a.o-=dt;g.elma=g.elma.filter(a=>a.k==='b'||a.o>0);
   if(g.cift>0)g.cift-=dt;if(g.altinlar.length&&g.sure<g.altinlar[0]){g.altinlar.shift();altinKoy()}
   if(g.sure<=0){g.sure=0;return bitir()}
   if(g.bekle>0){g.bekle-=dt;ak=0;return}
-  ak+=dt;const ms=adimMs(g.tur);/* bekleyen donus varsa adim yari surede atilir, ama ust uste iki kez degil */
+  ak+=dt;const ms=adimMs(g.tur)*(dok?DOK_HIZ:1);/* bekleyen donus varsa adim yari surede atilir, ama ust uste iki kez degil */
   for(;;){const er=g.sira.length&&!g.erken,lim=er?ms*.5:ms;if(ak<lim||g.durum!=='oyun'||g.bekle>0)break;ak=er?0:ak-lim;g.erken=er;at()}};
  const bitir=()=>{g.toplam+=g.puan;g.durum='bitti';if(g.puan<g.hedef){olay('kaybet');return}
   const f=g.puan-g.hedef;g.fazla=f;g.devir=Math.min(Math.round(f/2/5)*5,Math.round(brj(g.tur+1)*.3));g.kazanc=Math.min(12,Math.floor(f/2/g.hedef*20));g.altin+=g.kazanc;g.yenile=0;g.secenek=sec();olay('kazan')};
