@@ -397,7 +397,7 @@ const sahne=()=>{const cv=$('in'),M=$('mn'),PR=[[0, 45, 51, 0, 0], [46, 38, 44, 
   if(!calm&&(t%3400)<130&&p>.9){q.fillStyle='#b6f23c';q.fillRect(6*u,-6*u,6*u,6*u);q.fillStyle='#07100b';q.fillRect(6*u,-3*u,6*u,u)}q.restore()};
  const ol={u:1,x:0,y:0};
  const kare=now=>{requestAnimationFrame(kare);const gor=!M.hidden&&$('pn').hidden;if(cv.hidden===gor)cv.hidden=!gor;if(!gor){if(t0!==undefined)t0+=now-onc;onc=now;return}
-  if(t0===undefined){t0=calm?now-T.elma2-900:now;if(calm){birak();al1=al2=true;ye0=1e12;M.classList.remove('a0','a1')}}
+  if(t0===undefined){t0=calm?now-T.elma2-900:now;setTimeout(()=>{if(!al2)bitir_()},9000);if(calm){birak();al1=al2=true;ye0=1e12;M.classList.remove('a0','a1')}}
   const dt=now-onc;if(dt>400&&onc)t0+=dt-16;onc=now;const t=now-t0,d=Math.min(3,Math.min(400,dt)/16.7||1),dp=Math.min(3,devicePixelRatio||1),w=innerWidth,h=innerHeight;
   if(cv.width!==Math.round(w*dp)||cv.height!==Math.round(h*dp)){cv.width=Math.round(w*dp);cv.height=Math.round(h*dp)}
   q.setTransform(dp,0,0,dp,0,0);q.imageSmoothingEnabled=false;q.clearRect(0,0,w,h);
