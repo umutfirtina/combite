@@ -1,3 +1,3 @@
 # Combite
 
-Telefonda dikey oynanan yılan oyunu prototipi: https://umutfirtina.github.io/combite/
+A vertical snake game for phones: https://umutfirtina.github.io/combite/
